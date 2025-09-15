@@ -1,0 +1,18 @@
+diff --git a/msccl/language/tb_assignment.py b/msccl/language/tb_assignment.py
+index 4ee1ee3..b22157c 100755
+--- a/msccl/language/tb_assignment.py
++++ b/msccl/language/tb_assignment.py
+@@ -21,9 +21,12 @@ def _verify_tb_op_compatible(tb, op):
+ # Manual threadblock, channel assignment
+ def manual_assign_tbs(rank_dag):
+     instrs = topo_sort_instrs(rank_dag)
++    tb_dict = {}
+     for op in instrs:
+-
+         rank = op.rank
++        if (op.rank, op.channel, op.dst.rank, op.src.rank) not in tb_dict:
++            tb_dict[(op.rank, op.channel, op.dst.rank, op.src.rank)] = op.tb
++        op.tb = tb_dict[(op.rank, op.channel, op.dst.rank, op.src.rank)]
+         tbid = op.tb
+         if tbid not in rank_dag.tbs[rank]:
+             rank_dag.tbs[rank][tbid] = Threadblock()
